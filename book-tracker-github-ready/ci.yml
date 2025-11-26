@@ -1,0 +1,47 @@
+name: CI - Build Frontend & Backend
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-frontend:
+    name: Build frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'npm'
+      - name: Install frontend deps
+        working-directory: ./book-tracker-frontend
+        run: npm ci
+      - name: Build frontend
+        working-directory: ./book-tracker-frontend
+        run: npm run build --if-present
+      - name: Upload frontend build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: ./book-tracker-frontend/dist || ./book-tracker-frontend/dist/book-tracker-frontend
+
+  backend-install:
+    name: Install backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'npm'
+      - name: Install backend deps
+        working-directory: ./book-tracker-backend
+        run: npm ci
+      - name: Run backend lint/test (no tests included)
+        working-directory: ./book-tracker-backend
+        run: echo "Backend deps installed"
